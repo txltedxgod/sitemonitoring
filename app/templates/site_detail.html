@@ -1,38 +1,38 @@
 {% extends "base.html" %}
 {% block title %}[[ site.name ]] — [[ app_name ]]{% endblock %}
 {% block content %}
-<div class="back"><a href="/">← Back to dashboard</a></div>
-<h1>[[ site.name ]] <span class="badge [[ site.current_status ]]">[[ site.current_status ]]</span></h1>
-<p class="muted"><a href="[[ site.url ]]" target="_blank" rel="noopener">[[ site.url ]]</a> · checked every [[ site.interval_minutes ]] min{% if site.expected_status %} · expects HTTP [[ site.expected_status ]]{% endif %}</p>
+<div class="back"><a href="/" data-i18n="backToDashboard">← Back to dashboard</a></div>
+<h1>[[ site.name ]] <span class="badge [[ site.current_status ]]" data-i18n-status="[[ site.current_status ]]">[[ site.current_status ]]</span></h1>
+<p class="muted"><a href="[[ site.url ]]" target="_blank" rel="noopener">[[ site.url ]]</a> · <span data-i18n-tpl="checkedEvery" data-arg0="[[ site.interval_minutes ]]" data-arg1="[[ site.expected_status or '' ]]">checked every [[ site.interval_minutes ]] min{% if site.expected_status %} · expects HTTP [[ site.expected_status ]]{% endif %}</span></p>
 
 <div style="margin:14px 0 8px">
-  <form class="inline" method="post" action="/sites/[[ site.id ]]/check-now">
-    <button class="btn small" type="submit">Check now</button>
+  <form class="inline" id="checkNowForm" method="post" action="/sites/[[ site.id ]]/check-now">
+    <button class="btn small" id="checkNowBtn" type="submit" data-i18n="checkNow">Check now</button>
   </form>
-  <form class="inline" method="post" action="/sites/[[ site.id ]]/delete" onsubmit="return confirm('Delete this site?');">
-    <button class="btn danger small" type="submit">Delete</button>
+  <form class="inline" method="post" action="/sites/[[ site.id ]]/delete" data-i18n-confirm="confirmDeleteDetail" data-confirm-text="Delete this site?" onsubmit="return confirm(this.dataset.confirmText || 'Delete this site?');">
+    <button class="btn danger small" type="submit" data-i18n="deleteBtn">Delete</button>
   </form>
 </div>
 
 <div class="cards">
-  <div class="card"><div class="num">[[ stats_24h.uptime_pct|pct ]]</div><div class="label">Uptime 24h ([[ stats_24h.total ]] checks)</div></div>
-  <div class="card"><div class="num">[[ stats_7d.uptime_pct|pct ]]</div><div class="label">Uptime 7d ([[ stats_7d.total ]] checks)</div></div>
-  <div class="card"><div class="num">[[ stats_all.uptime_pct|pct ]]</div><div class="label">Uptime all time</div></div>
-  <div class="card"><div class="num">[[ stats_all.avg_response_ms|ms ]]</div><div class="label">Avg response</div></div>
+  <div class="card"><div class="num">[[ stats_24h.uptime_pct|pct ]]</div><div class="label" data-i18n-tpl="uptime24hChecks" data-arg0="[[ stats_24h.total ]]">Uptime 24h ([[ stats_24h.total ]] checks)</div></div>
+  <div class="card"><div class="num">[[ stats_7d.uptime_pct|pct ]]</div><div class="label" data-i18n-tpl="uptime7dChecks" data-arg0="[[ stats_7d.total ]]">Uptime 7d ([[ stats_7d.total ]] checks)</div></div>
+  <div class="card"><div class="num">[[ stats_all.uptime_pct|pct ]]</div><div class="label" data-i18n="uptimeAllTime">Uptime all time</div></div>
+  <div class="card"><div class="num">[[ stats_all.avg_response_ms|ms ]]</div><div class="label" data-i18n="avgResponse">Avg response</div></div>
 </div>
 
-<h2>Check history</h2>
+<h2 data-i18n="checkHistory">Check history</h2>
 <div class="panel">
   {% if checks %}
   <table>
     <thead>
-      <tr><th>Time</th><th>Result</th><th class="num">HTTP</th><th class="num">Response</th><th>Details</th></tr>
+      <tr><th data-i18n="colTime">Time</th><th data-i18n="colResult">Result</th><th class="num" data-i18n="colHttp">HTTP</th><th class="num" data-i18n="colResponse">Response</th><th data-i18n="colDetails">Details</th></tr>
     </thead>
     <tbody>
       {% for c in checks %}
       <tr>
         <td class="muted">[[ c.checked_at|dt ]]</td>
-        <td><span class="badge {% if c.is_up %}up{% else %}down{% endif %}">{% if c.is_up %}up{% else %}down{% endif %}</span></td>
+        <td><span class="badge {% if c.is_up %}up{% else %}down{% endif %}" data-i18n-status="{% if c.is_up %}up{% else %}down{% endif %}">{% if c.is_up %}up{% else %}down{% endif %}</span></td>
         <td class="num">[[ c.status_code or '—' ]]</td>
         <td class="num">[[ c.response_time_ms|ms ]]</td>
         <td class="muted">[[ c.error or '' ]]</td>
@@ -41,7 +41,7 @@
     </tbody>
   </table>
   {% else %}
-  <div class="empty">No checks recorded yet.</div>
+  <div class="empty" data-i18n="emptyChecks">No checks recorded yet.</div>
   {% endif %}
 </div>
 {% endblock %}

@@ -1,18 +1,238 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{% block title %}[[ app_name ]]{% endblock %}</title>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("sitemonitoring.theme");
+        var l = localStorage.getItem("sitemonitoring.lang");
+        document.documentElement.setAttribute("data-theme", t === "dark" ? "dark" : "light");
+        document.documentElement.setAttribute("lang", l === "uk" ? "uk" : "en");
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
   <header class="top">
     <div class="brand">Site<span>Monitor</span></div>
-    <div class="meta">v[[ app_version ]]</div>
+    <div class="top-actions">
+      <div class="meta">v[[ app_version ]]</div>
+      <button type="button" class="ctrl-btn" id="langToggle" aria-label="Switch language">EN</button>
+      <button type="button" class="ctrl-btn" id="themeToggle" aria-label="Toggle theme"></button>
+    </div>
   </header>
   <div class="container">
     {% block content %}{% endblock %}
   </div>
+  <script>
+    (function () {
+      var LS_THEME = "sitemonitoring.theme";
+      var LS_LANG = "sitemonitoring.lang";
+      var I18N = {
+        en: {
+          monitoredSites: "Monitored sites",
+          telegramNotice: "Telegram notifications are disabled. Set <code>TELEGRAM_BOT_TOKEN</code> and <code>TELEGRAM_CHAT_ID</code> in <code>.env</code> to receive down/up alerts.",
+          totalSites: "Total sites",
+          up: "Up",
+          down: "Down",
+          pending: "Pending",
+          nameLabel: "Name",
+          namePlaceholder: "My site",
+          urlLabel: "URL *",
+          everyMin: "Every (min)",
+          expectedCode: "Expected code",
+          expectedPlaceholder: "any 2xx/3xx",
+          addSite: "Add site",
+          colStatus: "Status",
+          colSite: "Site",
+          colInterval: "Interval",
+          colUptime24h: "Uptime 24h",
+          colAvgResp: "Avg resp",
+          colLastCheck: "Last check",
+          deleteBtn: "Delete",
+          confirmDelete: "Delete site?",
+          confirmDeleteDetail: "Delete this site?",
+          emptySites: "No sites yet. Add one above to start monitoring.",
+          backToDashboard: "← Back to dashboard",
+          checkNow: "Check now",
+          checking: "Checking...",
+          uptimeAllTime: "Uptime all time",
+          avgResponse: "Avg response",
+          checkHistory: "Check history",
+          colTime: "Time",
+          colResult: "Result",
+          colHttp: "HTTP",
+          colResponse: "Response",
+          colDetails: "Details",
+          emptyChecks: "No checks recorded yet.",
+          never: "never",
+          statusUp: "up",
+          statusDown: "down",
+          statusUnknown: "unknown",
+          langBtn: "EN",
+          langTitle: "Switch language to Ukrainian",
+          themeTitle: "Toggle theme",
+          checkedEvery: function (m, code) {
+            var base = "checked every " + m + " min";
+            return code ? base + " · expects HTTP " + code : base;
+          },
+          uptime24hChecks: function (n) { return "Uptime 24h (" + n + " checks)"; },
+          uptime7dChecks: function (n) { return "Uptime 7d (" + n + " checks)"; }
+        },
+        uk: {
+          monitoredSites: "Сайти під наглядом",
+          telegramNotice: "Сповіщення в Telegram вимкнено. Вкажіть <code>TELEGRAM_BOT_TOKEN</code> та <code>TELEGRAM_CHAT_ID</code> у <code>.env</code>, щоб отримувати алерти.",
+          totalSites: "Усього сайтів",
+          up: "Онлайн",
+          down: "Недоступні",
+          pending: "Очікують",
+          nameLabel: "Назва",
+          namePlaceholder: "Мій сайт",
+          urlLabel: "URL *",
+          everyMin: "Кожні (хв)",
+          expectedCode: "Очікуваний код",
+          expectedPlaceholder: "будь-який 2xx/3xx",
+          addSite: "Додати сайт",
+          colStatus: "Статус",
+          colSite: "Сайт",
+          colInterval: "Інтервал",
+          colUptime24h: "Аптайм 24 год",
+          colAvgResp: "Сер. відповідь",
+          colLastCheck: "Остання перевірка",
+          deleteBtn: "Видалити",
+          confirmDelete: "Видалити сайт?",
+          confirmDeleteDetail: "Видалити цей сайт?",
+          emptySites: "Ще немає сайтів. Додайте перший вище, щоб почати моніторинг.",
+          backToDashboard: "← Назад до дашборду",
+          checkNow: "Перевірити зараз",
+          checking: "Перевірка...",
+          uptimeAllTime: "Аптайм за весь час",
+          avgResponse: "Середня відповідь",
+          checkHistory: "Історія перевірок",
+          colTime: "Час",
+          colResult: "Результат",
+          colHttp: "HTTP",
+          colResponse: "Відповідь",
+          colDetails: "Деталі",
+          emptyChecks: "Перевірок ще не зафіксовано.",
+          never: "ніколи",
+          statusUp: "онлайн",
+          statusDown: "офлайн",
+          statusUnknown: "очікує",
+          langBtn: "UK",
+          langTitle: "Перемкнути мову на англійську",
+          themeTitle: "Змінити тему",
+          checkedEvery: function (m, code) {
+            var base = "перевірка кожні " + m + " хв";
+            return code ? base + " · очікує HTTP " + code : base;
+          },
+          uptime24hChecks: function (n) { return "Аптайм 24 год (" + n + " перевірок)"; },
+          uptime7dChecks: function (n) { return "Аптайм 7 дн. (" + n + " перевірок)"; }
+        }
+      };
+
+      function getLang() {
+        var v = localStorage.getItem(LS_LANG);
+        return v === "uk" ? "uk" : "en";
+      }
+
+      function getTheme() {
+        var v = localStorage.getItem(LS_THEME);
+        return v === "dark" ? "dark" : "light";
+      }
+
+      function renderThemeIcon(theme) {
+        var btn = document.getElementById("themeToggle");
+        if (!btn) return;
+        var dict = I18N[getLang()];
+        btn.title = dict.themeTitle;
+        btn.innerHTML = theme === "dark"
+          ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></svg>'
+          : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+      }
+
+      function applyLang(lang) {
+        var dict = I18N[lang] || I18N.en;
+        document.documentElement.setAttribute("lang", lang);
+        var lb = document.getElementById("langToggle");
+        if (lb) {
+          lb.textContent = dict.langBtn;
+          lb.title = dict.langTitle;
+        }
+        document.querySelectorAll("[data-i18n]").forEach(function (el) {
+          var key = el.getAttribute("data-i18n");
+          if (dict[key] && typeof dict[key] === "string") el.textContent = dict[key];
+        });
+        document.querySelectorAll("[data-i18n-html]").forEach(function (el) {
+          var key = el.getAttribute("data-i18n-html");
+          if (dict[key] && typeof dict[key] === "string") el.innerHTML = dict[key];
+        });
+        document.querySelectorAll("[data-i18n-placeholder]").forEach(function (el) {
+          var key = el.getAttribute("data-i18n-placeholder");
+          if (dict[key] && typeof dict[key] === "string") el.setAttribute("placeholder", dict[key]);
+        });
+        document.querySelectorAll("[data-i18n-confirm]").forEach(function (el) {
+          var key = el.getAttribute("data-i18n-confirm");
+          if (dict[key] && typeof dict[key] === "string") el.setAttribute("data-confirm-text", dict[key]);
+        });
+        document.querySelectorAll("[data-i18n-tpl]").forEach(function (el) {
+          var key = el.getAttribute("data-i18n-tpl");
+          var fn = dict[key];
+          if (typeof fn === "function") {
+            el.textContent = fn(el.getAttribute("data-arg0"), el.getAttribute("data-arg1"));
+          }
+        });
+        document.querySelectorAll("[data-i18n-status]").forEach(function (el) {
+          var st = el.getAttribute("data-i18n-status");
+          if (st === "up") el.textContent = dict.statusUp;
+          else if (st === "down") el.textContent = dict.statusDown;
+          else el.textContent = dict.statusUnknown;
+        });
+        document.querySelectorAll("[data-dt]").forEach(function (el) {
+          if (el.getAttribute("data-dt") === "never") el.textContent = dict.never;
+        });
+        renderThemeIcon(getTheme());
+      }
+
+      var themeBtn = document.getElementById("themeToggle");
+      if (themeBtn) {
+        themeBtn.addEventListener("click", function () {
+          var next = getTheme() === "dark" ? "light" : "dark";
+          localStorage.setItem(LS_THEME, next);
+          document.documentElement.setAttribute("data-theme", next);
+          renderThemeIcon(next);
+        });
+      }
+
+      var langBtn = document.getElementById("langToggle");
+      if (langBtn) {
+        langBtn.addEventListener("click", function () {
+          var next = getLang() === "uk" ? "en" : "uk";
+          localStorage.setItem(LS_LANG, next);
+          applyLang(next);
+        });
+      }
+
+      var checkForm = document.getElementById("checkNowForm");
+      if (checkForm) {
+        checkForm.addEventListener("submit", function () {
+          var btn = document.getElementById("checkNowBtn");
+          if (btn) {
+            btn.disabled = true;
+            btn.classList.add("is-loading");
+            btn.textContent = I18N[getLang()].checking;
+          }
+        });
+      }
+
+      var initTheme = getTheme();
+      document.documentElement.setAttribute("data-theme", initTheme);
+      applyLang(getLang());
+    })();
+  </script>
 </body>
 </html>

@@ -1,38 +1,38 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>Monitored sites</h1>
+<h1 data-i18n="monitoredSites">Monitored sites</h1>
 
 {% if error %}<div class="error">[[ error ]]</div>{% endif %}
 {% if not telegram_enabled %}
-<div class="notice">Telegram notifications are disabled. Set <code>TELEGRAM_BOT_TOKEN</code> and <code>TELEGRAM_CHAT_ID</code> in <code>.env</code> to receive down/up alerts.</div>
+<div class="notice" data-i18n-html="telegramNotice">Telegram notifications are disabled. Set <code>TELEGRAM_BOT_TOKEN</code> and <code>TELEGRAM_CHAT_ID</code> in <code>.env</code> to receive down/up alerts.</div>
 {% endif %}
 
 <div class="cards">
-  <div class="card"><div class="num">[[ total ]]</div><div class="label">Total sites</div></div>
-  <div class="card"><div class="num up">[[ up ]]</div><div class="label">Up</div></div>
-  <div class="card"><div class="num down">[[ down ]]</div><div class="label">Down</div></div>
-  <div class="card"><div class="num">[[ unknown ]]</div><div class="label">Pending</div></div>
+  <div class="card"><div class="num">[[ total ]]</div><div class="label" data-i18n="totalSites">Total sites</div></div>
+  <div class="card"><div class="num up">[[ up ]]</div><div class="label" data-i18n="up">Up</div></div>
+  <div class="card"><div class="num down">[[ down ]]</div><div class="label" data-i18n="down">Down</div></div>
+  <div class="card"><div class="num">[[ unknown ]]</div><div class="label" data-i18n="pending">Pending</div></div>
 </div>
 
 <div class="panel">
   <form class="add-grid" method="post" action="/sites">
     <div class="field">
-      <label>Name</label>
-      <input type="text" name="name" placeholder="My site" />
+      <label data-i18n="nameLabel">Name</label>
+      <input type="text" name="name" placeholder="My site" data-i18n-placeholder="namePlaceholder" />
     </div>
     <div class="field">
-      <label>URL *</label>
+      <label data-i18n="urlLabel">URL *</label>
       <input type="url" name="url" placeholder="https://example.com" required />
     </div>
     <div class="field">
-      <label>Every (min)</label>
+      <label data-i18n="everyMin">Every (min)</label>
       <input type="number" name="interval_minutes" min="1" value="[[ default_interval ]]" required />
     </div>
     <div class="field">
-      <label>Expected code</label>
-      <input type="number" name="expected_status" min="100" max="599" placeholder="any 2xx/3xx" />
+      <label data-i18n="expectedCode">Expected code</label>
+      <input type="number" name="expected_status" min="100" max="599" placeholder="any 2xx/3xx" data-i18n-placeholder="expectedPlaceholder" />
     </div>
-    <button class="btn" type="submit">Add site</button>
+    <button class="btn" type="submit" data-i18n="addSite">Add site</button>
   </form>
 </div>
 
@@ -41,24 +41,24 @@
   <table>
     <thead>
       <tr>
-        <th>Status</th><th>Site</th><th class="num">Interval</th>
-        <th class="num">Uptime 24h</th><th class="num">Avg resp</th>
-        <th>Last check</th><th></th>
+        <th data-i18n="colStatus">Status</th><th data-i18n="colSite">Site</th><th class="num" data-i18n="colInterval">Interval</th>
+        <th class="num" data-i18n="colUptime24h">Uptime 24h</th><th class="num" data-i18n="colAvgResp">Avg resp</th>
+        <th data-i18n="colLastCheck">Last check</th><th></th>
       </tr>
     </thead>
     <tbody>
       {% for row in rows %}
       {% set s = row.site %}
       <tr>
-        <td><span class="badge [[ s.current_status ]]">[[ s.current_status ]]</span></td>
+        <td><span class="badge [[ s.current_status ]]" data-i18n-status="[[ s.current_status ]]">[[ s.current_status ]]</span></td>
         <td><a href="/sites/[[ s.id ]]">[[ s.name ]]</a><br><span class="muted" style="font-size:12px">[[ s.url ]]</span></td>
         <td class="num">[[ s.interval_minutes ]]m</td>
         <td class="num">[[ row.uptime_24h|pct ]]</td>
         <td class="num">[[ row.avg_response_ms|ms ]]</td>
-        <td class="muted">[[ s.last_checked_at|dt ]]</td>
+        <td class="muted" {% if not s.last_checked_at %}data-dt="never"{% endif %}>[[ s.last_checked_at|dt ]]</td>
         <td class="num">
-          <form class="inline" method="post" action="/sites/[[ s.id ]]/delete" onsubmit="return confirm('Delete site?');">
-            <button class="btn danger" type="submit">Delete</button>
+          <form class="inline" method="post" action="/sites/[[ s.id ]]/delete" data-i18n-confirm="confirmDelete" data-confirm-text="Delete site?" onsubmit="return confirm(this.dataset.confirmText || 'Delete site?');">
+            <button class="btn danger" type="submit" data-i18n="deleteBtn">Delete</button>
           </form>
         </td>
       </tr>
@@ -66,7 +66,7 @@
     </tbody>
   </table>
   {% else %}
-  <div class="empty">No sites yet. Add one above to start monitoring.</div>
+  <div class="empty" data-i18n="emptySites">No sites yet. Add one above to start monitoring.</div>
   {% endif %}
 </div>
 {% endblock %}
